@@ -68,7 +68,7 @@
           gateSection.classList.add('hidden');
           daoContent.classList.remove('hidden');
           updateNavAuth(session.user);
-          onSignedIn();
+          onSignedIn(session.user);
           return session.user;
         } else {
           leaveSignedOut();
@@ -396,11 +396,156 @@
     });
 
     let boardStarted = false;
-    async function onSignedIn() {
+    async function onSignedIn(user) {
       if (boardStarted) return;
       boardStarted = true;
       loadBoard();
       loadAnnouncement();
+      maybeShowWelcome(user);
+    }
+
+    // -------------------------------------------------------------
+    // WELCOME SLIDESHOW (T-358)
+    // Shown once per account: the "seen" flag lives in the account's
+    // user_metadata, so a second device does not show it again. It only
+    // hides a hint, so no table or migration is involved.
+    // -------------------------------------------------------------
+    const WELCOME = [
+      { eyebrow: 'Welcome to the beta', title: "You're testing Pushinn before anyone else", body: [
+        'Pushinn is a map of skate spots and a way to battle other skaters.',
+        'You are here to use it and tell us what breaks. That is the whole job, and it\'s the reason you got in.' ] },
+      { eyebrow: '1 of 3 · Use the app', title: 'Use it like you would for real', body: [
+        'Post a spot. Check in. Upload a clip. Play a battle to the end.',
+        { muted: 'The more of it you use, the more we learn.' } ] },
+      { eyebrow: '2 of 3 · Tell us what\'s wrong', title: 'Look for these three tabs', spot: true, body: [
+        { lead: 'Bugs: ', text: 'report something broken.' },
+        { lead: 'Ideas: ', text: 'suggest a change.' },
+        { lead: 'Vote: ', text: 'help pick what we do next.' } ] },
+      { eyebrow: '3 of 3 · The checklist', title: 'Start with the checklist', body: [
+        'Open Settings in the app to find the tester checklist. It shows what we most need tested.',
+        { muted: 'A specific report is worth ten vague ones: what you tapped, what you expected, what happened. You can reopen this any time from "How this works".' } ] }
+    ];
+    const welcomeRoot = document.getElementById('welcome');
+    const uwSpot = document.getElementById('uw-spot');
+    const uwBody = document.getElementById('uw-body');
+    const uwBack = document.getElementById('uw-back');
+    const uwNext = document.getElementById('uw-next');
+    const uwSkip = document.getElementById('uw-skip');
+    const uwDots = document.querySelectorAll('#uw-dots i');
+    const tabBar = document.querySelector('nav[aria-label="Sections"]');
+    const mainEl = document.getElementById('main');
+    let welcomeStep = 0;
+    let welcomeOpener = null;
+    let welcomeScrollY = 0;
+    let welcomeSeen = false;
+
+    // Light the page's own tab bar (measured live, never hard-coded). Returns false if it is not on screen.
+    function placeSpotlight() {
+      const r = tabBar && tabBar.getBoundingClientRect();
+      if (!r || r.width === 0) return false;
+      const pad = 6;
+      // the nav scrolls sideways on tiny screens: light only what is visible
+      const left = Math.max(r.left, 0), right = Math.min(r.right, window.innerWidth);
+      uwSpot.style.left = (left - pad) + 'px';
+      uwSpot.style.top = (r.top - pad) + 'px';
+      uwSpot.style.width = (right - left + pad * 2) + 'px';
+      uwSpot.style.height = (r.height + pad * 2) + 'px';
+      return true;
+    }
+
+    function drawWelcome() {
+      const s = WELCOME[welcomeStep];
+      const last = welcomeStep === WELCOME.length - 1;
+      document.getElementById('uw-eyebrow').textContent = s.eyebrow;
+      document.getElementById('uw-title').textContent = s.title;
+      uwBody.replaceChildren();
+      let spotOk = false;
+      if (s.spot) {
+        document.body.classList.add('uw-spotting');
+        // put the real tab bar just below the (centred) box: scroll down if it is lower than the
+        // box needs, otherwise open a little space above the page content to push it down
+        mainEl.style.paddingTop = '';
+        window.scrollTo(0, welcomeScrollY);
+        const boxBottom = welcomeRoot.querySelector('.uw-box').getBoundingClientRect().bottom;
+        if (tabBar) {
+          const gap = tabBar.getBoundingClientRect().top - (boxBottom + 20);
+          if (gap > 0) window.scrollBy(0, gap);
+          const left = (boxBottom + 20) - tabBar.getBoundingClientRect().top;
+          if (left > 0) mainEl.style.paddingTop = left + 'px';
+        }
+        spotOk = placeSpotlight();
+      } else {
+        document.body.classList.remove('uw-spotting');
+        mainEl.style.paddingTop = '';
+        window.scrollTo(0, welcomeScrollY);
+      }
+      welcomeRoot.classList.toggle('spot', spotOk);
+      s.body.forEach(line => {
+        if (typeof line === 'string') uwBody.appendChild(el('p', null, line));
+        else if (line.muted) uwBody.appendChild(el('p', 'uw-muted', line.muted));
+        else { const p = el('p'); p.append(el('b', null, line.lead), document.createTextNode(line.text)); uwBody.appendChild(p); }
+      });
+      if (s.spot) uwBody.insertBefore(el('p', null, spotOk ? "They're lit up below this box." : 'They are the three tabs on this page.'), uwBody.firstChild);
+      uwDots.forEach((d, i) => d.classList.toggle('on', i === welcomeStep));
+      uwBack.hidden = welcomeStep === 0;
+      uwSkip.hidden = last;
+      uwNext.textContent = last ? "Got it, let's go" : 'Next';
+    }
+
+    function openWelcome(opener) {
+      if (!welcomeRoot) return;
+      welcomeOpener = opener || null;
+      welcomeStep = 0;
+      welcomeScrollY = window.scrollY;
+      document.body.classList.add('uw-lock');
+      welcomeRoot.hidden = false;
+      drawWelcome();
+      uwNext.focus();
+    }
+
+    function closeWelcome() {
+      welcomeRoot.hidden = true;
+      document.body.classList.remove('uw-lock', 'uw-spotting');
+      mainEl.style.paddingTop = '';
+      window.scrollTo(0, welcomeScrollY);
+      if (welcomeOpener) welcomeOpener.focus();
+      if (!welcomeSeen) {
+        welcomeSeen = true;
+        db.auth.updateUser({ data: { union_welcome_seen: true } })
+          .then(({ error }) => { if (error) console.warn('Could not save the welcome flag:', error.message); })
+          .catch(e => console.warn('Could not save the welcome flag:', e));
+      }
+    }
+
+    uwNext.addEventListener('click', () => {
+      if (welcomeStep === WELCOME.length - 1) closeWelcome();
+      else { welcomeStep++; drawWelcome(); }
+    });
+    uwBack.addEventListener('click', () => { if (welcomeStep > 0) { welcomeStep--; drawWelcome(); } });
+    uwSkip.addEventListener('click', closeWelcome);
+    document.getElementById('welcome-open').addEventListener('click', e => openWelcome(e.currentTarget));
+    window.addEventListener('resize', () => { if (!welcomeRoot.hidden) drawWelcome(); });
+    document.addEventListener('keydown', e => {
+      if (welcomeRoot.hidden) return;
+      if (e.key === 'Escape') { closeWelcome(); return; }
+      if (e.key !== 'Tab') return;
+      // keep Tab inside the box while it is open
+      const f = [...welcomeRoot.querySelectorAll('button')].filter(b => !b.hidden);
+      const first = f[0], lastEl = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+    });
+
+    async function maybeShowWelcome(user) {
+      let u = user;
+      try {
+        // ask the server, so a flag set on another device is seen even if this session is older
+        const { data, error } = await db.auth.getUser();
+        if (!error && data && data.user) u = data.user;
+      } catch (e) { /* offline: fall back to the cached session */ }
+      const seen = !!(u && u.user_metadata && u.user_metadata.union_welcome_seen);
+      welcomeSeen = seen;
+      if (!seen && daoContent && !daoContent.classList.contains('hidden')) openWelcome(null);
     }
     // -------------------------------------------------------------
     // SUGGESTIONS / COMMUNITY IDEAS BOARD
