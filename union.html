@@ -69,6 +69,30 @@
     .bars .bar:hover i, .bars .bar.on i { opacity: 1; background: #fff; }
     .ret td, .ret th { padding: 6px 5px; text-align: center; font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
     .ret td.c { border-radius: 6px; }
+    /* First-visit welcome slideshow (T-358): an overlay, not a tab. Slide 3 cuts a hole in the dark to light the real tab bar. */
+    .uw-root { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .uw-root[hidden] { display: none; }
+    .uw-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .uw-root.spot .uw-dim { display: none; }
+    .uw-spot { position: fixed; display: none; border: 1px solid rgba(0, 255, 65, 0.6); border-radius: 999px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.82); pointer-events: none; }
+    .uw-root.spot .uw-spot { display: block; }
+    .uw-box { position: relative; width: 100%; max-width: 400px; min-height: 440px; display: flex; flex-direction: column; padding: 22px 24px 24px; }
+    .uw-box .p-label { padding-right: 56px; }
+    .uw-skip { position: absolute; top: 18px; right: 22px; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+    .uw-skip:hover { color: #fff; }
+    .uw-title { font-size: 24px; line-height: 1.2; font-weight: 600; color: #fff; margin-top: 12px; padding-right: 28px; }
+    .uw-body { flex: 1; margin-top: 14px; }
+    .uw-body p { font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, 0.85); margin-bottom: 12px; }
+    .uw-body p.uw-muted { font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.6); }
+    .uw-body p b { color: #fff; font-weight: 700; }
+    .uw-dots { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
+    .uw-dots i { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); }
+    .uw-dots i.on { width: 24px; background: #00FF41; }
+    .uw-nav { display: flex; gap: 10px; }
+    .uw-nav .p-btn { flex: 1; padding: 14px 22px; }
+    .uw-nav .p-btn-ghost { padding: 12px 18px; }
+    body.uw-lock { overflow: hidden; }
+    body.uw-lock.uw-spotting main { padding-bottom: 100vh; }
   </style>
   <script src="/assets/nav-gate.js"></script>
   <style id="text-size-bump">
@@ -168,6 +192,7 @@
           <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-2">Welcome back<span id="dao-handle"></span></h1>
           <p class="text-sm text-white/50 mt-2 truncate">Signed in as <span id="authenticated-email" class="text-white/70"></span></p>
         </div>
+        <button type="button" id="welcome-open" class="p-btn-ghost shrink-0">How this works</button>
       </header>
 
       <!-- AT A GLANCE -->
@@ -323,6 +348,23 @@
       </div>
     </section>
   </main>
+
+  <!-- FIRST-VISIT WELCOME SLIDESHOW (overlay; the Union itself still shows only Bugs, Ideas and Vote) -->
+  <div id="welcome" class="uw-root" role="dialog" aria-modal="true" aria-labelledby="uw-title" hidden>
+    <div class="uw-dim"></div>
+    <div id="uw-spot" class="uw-spot" aria-hidden="true"></div>
+    <div class="uw-box p-panel font-sans">
+      <button type="button" id="uw-skip" class="uw-skip">Skip</button>
+      <div id="uw-eyebrow" class="p-label"></div>
+      <h2 id="uw-title" class="uw-title"></h2>
+      <div id="uw-body" class="uw-body"></div>
+      <div id="uw-dots" class="uw-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="uw-nav">
+        <button type="button" id="uw-back" class="p-btn-ghost">Back</button>
+        <button type="button" id="uw-next" class="p-btn">Next</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FOOTER -->
   <footer class="bg-black py-12 border-t matrix-border mt-auto font-sans">
