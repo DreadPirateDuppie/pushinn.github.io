@@ -1393,18 +1393,28 @@
         const cancel = el('button', GHOST + ' shrink-0', 'Cancel');
         cancel.type = 'button';
         cancel.addEventListener('click', () => form.replaceChildren());
-        f.append(pw, go, cancel);
+        // Supabase's captcha is ON, so a password check needs the Turnstile token too.
+        const cap = el('div', 'flex justify-center');
+        cap.id = 'admin-captcha';
+        f.append(pw, go, cancel, cap);
         f.addEventListener('submit', async e => {
           e.preventDefault();
+          const captchaToken = window.PushinnCaptcha && window.PushinnCaptcha.token();
+          if (!captchaToken) {
+            msg.className = 'text-xs min-h-[1rem] mt-2 text-red-400';
+            msg.textContent = 'Wait for the security check to finish, then try again.';
+            return;
+          }
           go.disabled = true;
           msg.className = 'text-xs min-h-[1rem] mt-2 text-white/40';
           msg.textContent = 'Checking your password…';
           const { data: sess } = await db.auth.getSession();
           const email = sess.session && sess.session.user.email;
           const { error: authError } = email
-            ? await db.auth.signInWithPassword({ email, password: pw.value })
+            ? await db.auth.signInWithPassword({ email, password: pw.value, options: { captchaToken } })
             : { error: { message: 'no email' } };
           if (authError) {
+            window.PushinnCaptcha.reset();
             go.disabled = false;
             msg.className = 'text-xs min-h-[1rem] mt-2 text-red-400';
             msg.textContent = "That password isn't right. If you sign in with Google or Apple, set a password in Account first.";
@@ -1415,6 +1425,7 @@
           if (ok) form.replaceChildren(); else go.disabled = false;
         });
         form.appendChild(f);
+        if (window.PushinnCaptcha) window.PushinnCaptcha.mount('admin-captcha');
         pw.focus();
       }
       function pointsForm(adding) {

@@ -165,11 +165,21 @@
         });
       }
 
+      if (window.PushinnCaptcha) window.PushinnCaptcha.mount('captcha');
+
       if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           errorMsg.classList.add('hidden');
           successMsg.classList.add('hidden');
+
+          // Supabase refuses email sign-in without the Turnstile check (captcha is ON).
+          const captchaToken = window.PushinnCaptcha && window.PushinnCaptcha.token();
+          if (!captchaToken) {
+            errorMsg.textContent = 'Please wait for the security check above to finish, then try again.';
+            errorMsg.classList.remove('hidden');
+            return;
+          }
 
           const email = loginForm.elements['email'].value.trim();
           const password = loginForm.elements['password'].value;
@@ -181,10 +191,12 @@
           try {
             const { data, error } = await db.auth.signInWithPassword({
               email: email,
-              password: password
+              password: password,
+              options: { captchaToken }
             });
 
             if (error) {
+              window.PushinnCaptcha.reset();
               errorMsg.textContent = error.message;
               errorMsg.classList.remove('hidden');
               loginBtn.disabled = false;
@@ -197,6 +209,7 @@
               }, 800);
             }
           } catch (err) {
+            window.PushinnCaptcha.reset();
             errorMsg.textContent = 'Network error. Please check your connection and try again.';
             errorMsg.classList.remove('hidden');
             loginBtn.disabled = false;

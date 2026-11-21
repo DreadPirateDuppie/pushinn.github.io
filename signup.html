@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your Pushinn account and reserve your username.">
+  <meta name="robots" content="noindex">
+  <title>Create account | Pushinn</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #000; color: #fff; }
+    .matrix-border { border: 1px solid rgba(0, 255, 65, 0.2); }
+    .matrix-glow { box-shadow: 0 0 20px rgba(0, 255, 65, 0.15); }
+    .matrix-hover:hover { border-color: rgba(0, 255, 65, 0.8); box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
+  </style>
+  <script src="/assets/nav-gate.js"></script>
+  <style id="text-size-bump">
+    html { font-size: 112.5%; }
+    /* tablet widths: keep the top menu on one line now that text is larger */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      nav a { white-space: nowrap; }
+      nav .md\:flex a.font-mono { font-size: 0.7rem; }
+      nav .md\:flex .space-x-6 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.7rem; }
+      nav .md\:flex { column-gap: 0.5rem; }
+    }
+  </style>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+</head>
+<body class="antialiased selection:bg-matrix selection:text-black min-h-screen flex flex-col font-sans">
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- NAVIGATION -->
+  <nav class="sticky top-0 z-50 bg-black/95 backdrop-blur-md matrix-border border-b border-t-0 border-x-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div class="flex items-center gap-3">
+          <a href="/" class="font-mono font-bold text-2xl text-matrix tracking-widest uppercase">PUSHINN</a>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="hidden md:flex items-baseline space-x-6">
+            <a href="/" class="text-gray-300 hover:text-matrix font-mono text-sm tracking-wider transition-colors duration-200">HOME</a>
+            <a href="/building" class="text-gray-300 hover:text-matrix font-mono text-sm tracking-wider transition-colors duration-200">WHAT WE'RE BUILDING</a>
+            <a href="/devlog" class="text-gray-300 hover:text-matrix font-mono text-sm tracking-wider transition-colors duration-200">DEV LOG</a>
+            <a href="/union" class="text-gray-300 hover:text-matrix font-mono text-sm tracking-wider transition-colors duration-200">THE UNION</a>
+            <a href="/support" class="text-gray-300 hover:text-matrix font-mono text-sm tracking-wider transition-colors duration-200">SUPPORT</a>
+          </div>
+          <div id="nav-auth-container" class="flex items-center gap-2">
+            <a id="nav-login-link" href="/login" class="text-xs font-mono font-bold px-3 py-1.5 rounded bg-matrix/20 text-matrix border border-matrix/40 uppercase">
+              Sign In
+            </a>
+            <div id="nav-user-badge" class="hidden relative">
+              <button id="nav-cog-btn" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" class="flex items-center justify-center w-9 h-9 rounded-full border border-gray-700 bg-surface text-gray-300 hover:text-matrix hover:border-matrix/60 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+              <div id="nav-cog-menu" role="menu" class="hidden absolute right-0 top-full mt-2 w-52 rounded-xl border border-matrix/25 bg-[#0D0D0D] shadow-lg overflow-hidden z-50">
+                <div id="nav-user-email" class="px-4 py-3 font-mono text-xs text-matrix truncate border-b border-white/10"></div>
+                <a href="/settings" role="menuitem" class="block px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-gray-300 hover:text-white hover:bg-white/5">Settings</a>
+                <button id="nav-logout-btn" type="button" role="menuitem" class="block w-full text-left px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-gray-300 hover:text-white hover:bg-white/5">Sign out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN SIGN-UP FORM -->
+  <main id="main" tabindex="-1" class="flex-grow flex items-center justify-center px-4 sm:px-6 lg:px-8 py-20">
+    <div class="w-full max-w-md mx-auto">
+      <div class="bg-surface matrix-border p-8 rounded-lg matrix-glow">
+        <div class="text-matrix text-xs font-semibold tracking-wider uppercase mb-2">Account</div>
+        <h1 class="font-extrabold text-3xl tracking-tight text-white mb-2">Create account</h1>
+        <p class="text-gray-400 text-sm mb-6">
+          Make your Pushinn account and claim your username. You must be 18 or older.
+        </p>
+
+        <form id="signup-form" class="space-y-5" novalidate>
+          <div>
+            <label for="email" class="block text-xs font-medium tracking-wide uppercase text-gray-400 mb-2">Email address</label>
+            <input id="email" type="email" name="email" autocomplete="email" placeholder="rider@domain.com" required class="w-full bg-black matrix-border rounded p-3.5 text-white text-sm focus:outline-none focus:border-matrix focus:ring-1 focus:ring-matrix transition-colors">
+          </div>
+          <div>
+            <label for="username" class="block text-xs font-medium tracking-wide uppercase text-gray-400 mb-2">Username</label>
+            <input id="username" type="text" name="username" autocomplete="username" placeholder="your_name" maxlength="20" required autocapitalize="none" spellcheck="false" class="w-full bg-black matrix-border rounded p-3.5 text-white text-sm focus:outline-none focus:border-matrix focus:ring-1 focus:ring-matrix transition-colors">
+            <p class="text-xs text-gray-500 mt-2">3 to 20 characters: letters, numbers, - and _. If it is taken we give you a close one, and you can change it in the app.</p>
+          </div>
+          <div>
+            <label for="age" class="block text-xs font-medium tracking-wide uppercase text-gray-400 mb-2">Age</label>
+            <input id="age" type="number" name="age" inputmode="numeric" min="18" max="120" placeholder="18 or over" required class="w-full bg-black matrix-border rounded p-3.5 text-white text-sm focus:outline-none focus:border-matrix focus:ring-1 focus:ring-matrix transition-colors">
+          </div>
+          <div>
+            <label for="password" class="block text-xs font-medium tracking-wide uppercase text-gray-400 mb-2">Password</label>
+            <input id="password" type="password" name="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required class="w-full bg-black matrix-border rounded p-3.5 text-white text-sm focus:outline-none focus:border-matrix focus:ring-1 focus:ring-matrix transition-colors">
+          </div>
+          <div>
+            <label for="confirm" class="block text-xs font-medium tracking-wide uppercase text-gray-400 mb-2">Type it again</label>
+            <input id="confirm" type="password" name="confirm" autocomplete="new-password" minlength="6" required class="w-full bg-black matrix-border rounded p-3.5 text-white text-sm focus:outline-none focus:border-matrix focus:ring-1 focus:ring-matrix transition-colors">
+          </div>
+          <label for="terms" class="flex items-start gap-3 cursor-pointer select-none">
+            <input id="terms" type="checkbox" name="terms" class="w-5 h-5 mt-0.5 rounded border border-matrix/40 bg-black accent-[#00FF41] cursor-pointer">
+            <span class="text-sm text-gray-300">I accept the <a href="/terms" class="text-matrix hover:text-white" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" class="text-matrix hover:text-white" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+          </label>
+
+          <div id="captcha" class="flex justify-center"></div>
+
+          <p id="error-msg" class="hidden text-red-400 text-xs p-3 rounded bg-red-950/40 border border-red-500/50" role="alert"></p>
+
+          <button type="submit" id="signup-btn"
+            class="w-full bg-matrix text-black font-bold text-sm tracking-wider uppercase px-6 py-4 rounded hover:bg-white transition-all duration-300 shadow-[0_0_20px_rgba(0,255,65,0.2)] disabled:opacity-50 disabled:cursor-not-allowed">
+            Create account
+          </button>
+          <p class="text-center text-sm text-gray-400">Already have an account? <a href="/login" class="text-matrix hover:text-white">Sign in</a></p>
+        </form>
+
+        <div id="done" class="hidden space-y-3 text-gray-300 text-sm">
+          <p class="text-matrix font-mono">Check your email.</p>
+          <p>We sent a confirmation link to <span id="done-email" class="text-white"></span>. It can take a minute or two, and it may land in spam.</p>
+          <p>Once you have confirmed, get the Pushinn app and sign in with the same email and password.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-black py-8 border-t matrix-border mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-gray-600 text-xs">&copy; 2026 Pushinn Labs LTD. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- SUPABASE INTEGRATION -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/turnstile.js"></script>
+  <script src="/assets/turnstile.js"></script>
+  <script src="/assets/inline-signup-1.js"></script>
+</body>
+</html>

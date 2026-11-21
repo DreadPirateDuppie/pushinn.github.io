@@ -10,6 +10,8 @@
 
       if (!tokenHash) {
         show('no-link');
+        // Supabase refuses a reset email without the Turnstile check (captcha is ON).
+        if (window.PushinnCaptcha) window.PushinnCaptcha.mount('captcha');
         const reqForm = document.getElementById('request-form');
         const reqError = document.getElementById('request-error');
         const reqButton = document.getElementById('request-submit');
@@ -22,13 +24,20 @@
             reqError.classList.remove('hidden');
             return;
           }
+          const captchaToken = window.PushinnCaptcha && window.PushinnCaptcha.token();
+          if (!captchaToken) {
+            reqError.textContent = 'Please wait for the security check above to finish, then try again.';
+            reqError.classList.remove('hidden');
+            return;
+          }
           reqButton.disabled = true;
           try {
             const res = await fetch(API + '/recover', {
               method: 'POST',
               headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email })
+              body: JSON.stringify({ email, gotrue_meta_security: { captcha_token: captchaToken } })
             });
+            window.PushinnCaptcha.reset(); // a token works once
             if (res.status === 429) {
               reqError.textContent = 'Too many requests. Wait a minute and try again.';
               reqError.classList.remove('hidden');

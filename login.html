@@ -163,6 +163,8 @@
             </button>
           </div>
 
+          <div id="captcha" class="flex justify-center"></div>
+
           <p id="error-msg" class="hidden text-red-400 text-xs p-3 rounded bg-red-950/40 border border-red-500/50" role="alert"></p>
           <p id="success-msg" class="hidden text-matrix text-xs p-3 rounded bg-matrix/10 border border-matrix text-center" role="status">Signed in successfully. Redirecting...</p>
 
@@ -173,6 +175,7 @@
           >
             Sign In
           </button>
+          <p class="text-center text-sm text-gray-400">New here? <a href="/signup" class="text-matrix hover:text-white">Create an account</a></p>
         </form>
       </div>
     </div>
@@ -187,6 +190,7 @@
 
   <!-- SUPABASE INTEGRATION -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/turnstile.js"></script>
   <script src="/assets/inline-login-1.js"></script>
 </body>
 </html>
