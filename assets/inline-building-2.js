@@ -2,11 +2,7 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = window.matchMedia('(min-width: 1024px)');
 
-    // Moving band: built-today loops, speeds up with scroll
-    const track = document.getElementById('marquee-track');
-    const words = ['Find the spot', 'Turn up', 'Film the make', 'Play S.K.A.T.E.', 'Earn points', 'Climb the board'];
-    const chunk = words.map(w => '<span>' + w + '</span><span class="opacity-40">//</span>').join('');
-    track.innerHTML = chunk + chunk + chunk + chunk;
+    // Moving band: pure CSS in building.html (smooth, GPU), no script needed
 
     // Split section headings into words for a masked rise
     document.querySelectorAll('main section h2').forEach(h => {
@@ -312,12 +308,5 @@
     frame();
     wakeRail(2500);
 
-    (function loop() {
-      if (reduce || !desktop.matches) return;
-      x -= speed; const half = track.scrollWidth / 2;
-      if (-x >= half) x += half;
-      track.style.transform = 'translateX(' + x + 'px)';
-      requestAnimationFrame(loop);
-    })();
   })();
   

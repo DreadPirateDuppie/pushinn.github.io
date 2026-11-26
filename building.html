@@ -48,7 +48,20 @@
     .scroll-cue { animation: cue 1.6s ease-in-out infinite; }
     @keyframes cue { 50% { transform: translateY(8px); opacity: .5; } }
     .marquee { overflow: hidden; white-space: nowrap; }
-    .marquee-track { display: inline-flex; gap: 3rem; will-change: transform; }
+    .marquee-track { display: flex; overflow: hidden; width: 100%; user-select: none; }
+    .marquee-content {
+      display: inline-flex;
+      animation: marquee-smooth 35s linear infinite;
+      will-change: transform;
+    }
+    .marquee:hover .marquee-content { animation-play-state: paused; }
+    @keyframes marquee-smooth {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-100%, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-content { animation: none; }
+    }
 
     .rv { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
     .rv.in { opacity: 1; transform: none; }
@@ -312,7 +325,24 @@
 
     <!-- MOVING BAND -->
     <div class="hidden md:block marquee border-b border-matrix/20 bg-matrix text-black py-3 font-mono font-black text-sm sm:text-base tracking-[0.25em] uppercase" aria-hidden="true">
-      <div class="marquee-track" id="marquee-track"></div>
+      <div class="marquee-track">
+        <div class="marquee-content flex items-center shrink-0 gap-12 pr-12">
+          <span>Find the spot</span><span class="opacity-40">//</span>
+          <span>Turn up</span><span class="opacity-40">//</span>
+          <span>Film the make</span><span class="opacity-40">//</span>
+          <span>Play S.K.A.T.E.</span><span class="opacity-40">//</span>
+          <span>Earn points</span><span class="opacity-40">//</span>
+          <span>Climb the board</span><span class="opacity-40">//</span>
+        </div>
+        <div class="marquee-content flex items-center shrink-0 gap-12 pr-12" aria-hidden="true">
+          <span>Find the spot</span><span class="opacity-40">//</span>
+          <span>Turn up</span><span class="opacity-40">//</span>
+          <span>Film the make</span><span class="opacity-40">//</span>
+          <span>Play S.K.A.T.E.</span><span class="opacity-40">//</span>
+          <span>Earn points</span><span class="opacity-40">//</span>
+          <span>Climb the board</span><span class="opacity-40">//</span>
+        </div>
+      </div>
     </div>
 
     <!-- 01. THE MISSION (CULTURE & INFRASTRUCTURE) -->
